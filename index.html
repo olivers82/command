@@ -21,7 +21,8 @@ body {
 }
 
 h1 { font-size: 36px; margin-bottom: 8px; }
-p { color: #a0aab8; }
+h2 { font-size: 23px; }
+p { color: #a0aab8; line-height: 1.5; }
 #clock { font-size: 44px; color: #60a5fa; }
 
 .grid {
@@ -30,7 +31,7 @@ p { color: #a0aab8; }
   gap: 12px;
 }
 
-button, input {
+button, input, textarea {
   font: inherit;
   border: none;
   border-radius: 12px;
@@ -43,18 +44,37 @@ button {
   cursor: pointer;
 }
 
-.tile {
-  min-height: 90px;
-  font-size: 17px;
-}
-
+.tile { min-height: 90px; }
 .primary {
   background: #60a5fa;
   color: #101318;
   font-weight: bold;
 }
 
-input[type="text"] {
+.panel {
+  background: #20252e;
+  padding: 18px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+
+.menu {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 12px;
+  padding: 20px;
+}
+
+.menu strong {
+  display: block;
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+
+.menu small { color: #a0aab8; }
+
+input[type="text"], textarea {
   width: 100%;
   background: #20252e;
   color: white;
@@ -84,8 +104,20 @@ input[type="text"] {
 
 progress {
   width: 100%;
-  height: 12px;
   accent-color: #60a5fa;
+}
+
+a {
+  color: #93c5fd;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.tag {
+  color: #a78bfa;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
 .hidden { display: none; }
@@ -102,32 +134,145 @@ footer {
 <body>
 
 <section id="dashboard">
-
 <h1>Command</h1>
 <p>Personal Command Center</p>
-
 <div id="clock"></div>
 <p id="date"></p>
 
 <div class="grid">
-  <button class="tile" onclick="openPage('AI Intelligence')">AI Intelligence</button>
-  <button class="tile" onclick="openPage('LandChires')">LandChires</button>
-  <button class="tile" onclick="openPage('Finances')">Finances</button>
-  <button class="tile" onclick="openPage('Football')">Football</button>
-  <button class="tile" onclick="openPage('Home')">Home</button>
+  <button class="tile" onclick="show('aiPage')">AI Intelligence</button>
+  <button class="tile" onclick="placeholder('LandChires')">LandChires</button>
+  <button class="tile" onclick="placeholder('Finances')">Finances</button>
+  <button class="tile" onclick="placeholder('Football')">Football</button>
+  <button class="tile" onclick="placeholder('Home')">Home</button>
   <button class="tile" onclick="showGoals()">2027 Goals</button>
-  <button class="tile" onclick="openPage('Samsung TV')">Samsung TV</button>
-  <button class="tile" onclick="openPage('Settings')">Settings</button>
+  <button class="tile" onclick="placeholder('Samsung TV')">Samsung TV</button>
+  <button class="tile" onclick="placeholder('Settings')">Settings</button>
 </div>
 
-<footer>COMMAND — VERSION 2.0</footer>
+<footer>COMMAND — VERSION 3.0</footer>
+</section>
+
+<section id="aiPage" class="hidden">
+
+<button onclick="show('dashboard')">← Dashboard</button>
+
+<h1>AI Intelligence</h1>
+<p>Monitor. Learn. Experiment. Build.</p>
+
+<button class="menu" onclick="openNews('news')">
+  <strong>AI News</strong>
+  <small>Latest technology headlines</small>
+</button>
+
+<button class="menu" onclick="openNews('agi')">
+  <strong>AGI Monitor</strong>
+  <small>Research and emerging capabilities</small>
+</button>
+
+<button class="menu" onclick="openLibrary('prompts')">
+  <strong>Prompt Library</strong>
+  <small>Copy and use powerful AI prompts</small>
+</button>
+
+<button class="menu" onclick="openLibrary('ideas')">
+  <strong>AI Opportunity Radar</strong>
+  <small>Business and automation opportunities</small>
+</button>
+
+<button class="menu" onclick="openLibrary('experiments')">
+  <strong>AI Experiments</strong>
+  <small>Build practical skills through projects</small>
+</button>
+
+<button class="menu" onclick="show('learningPage')">
+  <strong>AI Learning</strong>
+  <small>Understand the technology</small>
+</button>
+
+</section>
+
+<section id="newsPage" class="hidden">
+
+<button onclick="show('aiPage')">← AI Intelligence</button>
+
+<h1 id="newsTitle">AI News</h1>
+<p>Recent community-submitted technology stories from Hacker News.</p>
+
+<button class="primary" onclick="loadNews()">Refresh headlines</button>
+<p id="newsStatus" role="status"></p>
+<div id="newsList"></div>
+
+<h2>Primary sources</h2>
+
+<div class="panel"><a href="https://openai.com/news/" target="_blank" rel="noopener">OpenAI News ↗</a></div>
+<div class="panel"><a href="https://www.anthropic.com/news" target="_blank" rel="noopener">Anthropic News ↗</a></div>
+<div class="panel"><a href="https://deepmind.google/blog/" target="_blank" rel="noopener">Google DeepMind ↗</a></div>
+<div class="panel"><a href="https://huggingface.co/papers" target="_blank" rel="noopener">AI Research Papers ↗</a></div>
+
+<p>Headlines are not independently verified. Check original sources before drawing conclusions.</p>
+
+</section>
+
+<section id="libraryPage" class="hidden">
+
+<button onclick="show('aiPage')">← AI Intelligence</button>
+<h1 id="libraryTitle"></h1>
+<div id="libraryList"></div>
+
+</section>
+
+<section id="learningPage" class="hidden">
+
+<button onclick="show('aiPage')">← AI Intelligence</button>
+<h1>AI Learning</h1>
+
+<div class="panel">
+  <h2>01 — Language Models</h2>
+  <p>AI systems trained to recognize patterns and generate language, code and other outputs.</p>
+</div>
+
+<div class="panel">
+  <h2>02 — Prompt Engineering</h2>
+  <p>Giving AI clear instructions, context, constraints and examples to improve results.</p>
+</div>
+
+<div class="panel">
+  <h2>03 — APIs</h2>
+  <p>A way for different software systems to communicate. Command uses an API to retrieve news.</p>
+</div>
+
+<div class="panel">
+  <h2>04 — AI Agents</h2>
+  <p>Systems that use AI to plan tasks, operate tools and work toward defined objectives.</p>
+</div>
+
+<div class="panel">
+  <h2>05 — RAG</h2>
+  <p>Retrieval-augmented generation gives AI relevant external information before it answers.</p>
+</div>
+
+<div class="panel">
+  <h2>06 — Automation</h2>
+  <p>Using software to perform recurring tasks without manually repeating every step.</p>
+</div>
+
+<div class="panel">
+  <h2>07 — AGI</h2>
+  <p>Artificial general intelligence refers to broadly capable AI. Its precise definition and measurement remain disputed.</p>
+</div>
+
+<div class="panel">
+  <h2>Further learning</h2>
+  <p><a href="https://www.deeplearning.ai/short-courses/" target="_blank" rel="noopener">DeepLearning.AI courses ↗</a></p>
+  <p><a href="https://huggingface.co/learn" target="_blank" rel="noopener">Hugging Face learning resources ↗</a></p>
+</div>
 
 </section>
 
 <section id="goalsPage" class="hidden">
 
-<button onclick="goHome()">← Dashboard</button>
-
+<button onclick="show('dashboard')">← Dashboard</button>
 <h1>2027 Goals</h1>
 <p id="progressText"></p>
 <progress id="progressBar" value="0" max="1"></progress>
@@ -137,8 +282,7 @@ footer {
 <div id="goalList"></div>
 
 <form id="goalForm">
-  <input id="newGoal" type="text"
-  placeholder="Enter a new goal" required>
+  <input id="newGoal" type="text" placeholder="Enter a new goal" required>
   <button class="primary" type="submit">Add goal</button>
 </form>
 
@@ -147,11 +291,9 @@ footer {
 </section>
 
 <section id="otherPage" class="hidden">
-
-<button onclick="goHome()">← Dashboard</button>
+<button onclick="show('dashboard')">← Dashboard</button>
 <h1 id="pageTitle"></h1>
 <p>This module is under development.</p>
-
 </section>
 
 <script>
@@ -167,44 +309,300 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 1000);
 
-function showSection(id) {
-  ["dashboard", "goalsPage", "otherPage"].forEach(name => {
-    document.getElementById(name).classList.toggle(
-      "hidden", name !== id
-    );
+function show(id) {
+  document.querySelectorAll("body > section").forEach(section => {
+    section.classList.toggle("hidden", section.id !== id);
   });
   window.scrollTo(0, 0);
 }
 
-function goHome() {
-  showSection("dashboard");
-}
-
-function openPage(name) {
+function placeholder(name) {
   document.getElementById("pageTitle").textContent = name;
-  showSection("otherPage");
+  show("otherPage");
 }
 
-function showGoals() {
-  showSection("goalsPage");
-  renderGoals();
+const libraries = {
+
+prompts: [
+  {
+    title: "Executive Strategy",
+    text: "Act as a strategic adviser. Analyze the following business problem. Identify root causes, strategic options, trade-offs, risks and a recommended course of action. Challenge my assumptions and distinguish facts from speculation. Problem: [insert problem]."
+  },
+  {
+    title: "AI Opportunity Discovery",
+    text: "Identify five business opportunities enabled by emerging AI capabilities. Focus on businesses a single founder could launch with minimal capital. Evaluate demand, competition, technical difficulty, scalability and revenue potential. Suggest a low-cost way to validate each idea."
+  },
+  {
+    title: "Daily AI Briefing",
+    text: "Using current web sources, identify the five most consequential AI developments from the last 24 hours. Explain what changed, why it matters and what evidence supports each claim. Separate confirmed advances from speculation and provide source links."
+  },
+  {
+    title: "Automation Architect",
+    text: "Analyze the workflow below and identify repetitive manual steps that could be automated using AI or conventional software. Propose a low-cost implementation, required integrations, security controls and human approval points. Workflow: [describe workflow]."
+  },
+  {
+    title: "Personal Coding Tutor",
+    text: "Teach me how to build the following software project as a complete beginner. Give me one step at a time. Explain exactly where to click and what to paste. Explain technical terms in plain English and help me test each step. Project: [describe project]."
+  },
+  {
+    title: "Red Team My Idea",
+    text: "Critically evaluate my idea. Identify hidden assumptions, potential failure modes, overlooked competitors and reasons customers might not pay. Then suggest inexpensive experiments to test whether the idea is viable. Idea: [insert idea]."
+  },
+  {
+    title: "Future of Work",
+    text: "Analyze how AI could transform the following industry over the next five years. Identify tasks likely to be automated, new capabilities, organizational implications and skills worth developing. Provide multiple scenarios and explain your uncertainty. Industry: [insert industry]."
+  },
+  {
+    title: "Research Intelligence",
+    text: "Investigate this topic using reliable primary sources. Summarize established facts, unresolved questions, conflicting evidence and practical implications. Cite original sources and explicitly identify anything you cannot verify. Topic: [insert topic]."
+  }
+],
+
+ideas: [
+  {
+    title: "AI Recruitment Intelligence",
+    text: "Build a workflow that identifies relevant employers, analyzes public job advertisements and prepares personalized outreach drafts for human approval."
+  },
+  {
+    title: "Automated Compliance Intelligence",
+    text: "Create a regulatory monitoring dashboard that identifies new rules, summarizes changes and flags potential business impacts for expert review."
+  },
+  {
+    title: "AI Manufacturing Assistant",
+    text: "Prototype an assistant that answers questions using approved, non-confidential operating procedures and identifies gaps in documentation."
+  },
+  {
+    title: "Personal Intelligence Network",
+    text: "Combine public news sources, AI summaries and topic monitoring into a customized daily briefing displayed on your phone and television."
+  },
+  {
+    title: "AI Workflow Consulting",
+    text: "Help small businesses identify expensive manual processes, prototype automations and measure the time or cost saved."
+  },
+  {
+    title: "Micro Software Products",
+    text: "Identify a narrow business problem and build a simple web application that solves it. Validate demand before investing in paid infrastructure."
+  }
+],
+
+experiments: [
+  {
+    title: "Experiment 01 — Build a Web App",
+    text: "Create and publish a simple interactive application. You have already started this experiment with Command."
+  },
+  {
+    title: "Experiment 02 — Prompt Comparison",
+    text: "Ask an AI the same question using three different prompts. Compare the accuracy, depth and usefulness of the responses."
+  },
+  {
+    title: "Experiment 03 — Connect an API",
+    text: "Retrieve information from a public API and display it inside an application. Command's news feed is an example."
+  },
+  {
+    title: "Experiment 04 — Automate a Workflow",
+    text: "Choose one repetitive task you perform every week. Map its steps and build a small automation using non-sensitive information."
+  },
+  {
+    title: "Experiment 05 — Build an AI Agent",
+    text: "Design a narrowly scoped assistant that researches a topic, produces a structured report and asks for approval before taking external actions."
+  },
+  {
+    title: "Experiment 06 — Connect Your TV",
+    text: "Create a television-friendly version of Command and test it using your smart TV browser."
+  }
+]
+
+};
+
+function openLibrary(type) {
+  const titles = {
+    prompts: "Prompt Library",
+    ideas: "AI Opportunity Radar",
+    experiments: "AI Experiments"
+  };
+
+  document.getElementById("libraryTitle").textContent = titles[type];
+
+  const list = document.getElementById("libraryList");
+  list.replaceChildren();
+
+  libraries[type].forEach(item => {
+    const panel = document.createElement("div");
+    panel.className = "panel";
+
+    const title = document.createElement("h2");
+    title.textContent = item.title;
+
+    const text = document.createElement("p");
+    text.textContent = item.text;
+
+    const copy = document.createElement("button");
+    copy.textContent = "Copy";
+    copy.onclick = async function() {
+      try {
+        await navigator.clipboard.writeText(item.text);
+        copy.textContent = "Copied!";
+        setTimeout(() => copy.textContent = "Copy", 1500);
+      } catch {
+        const field = document.createElement("textarea");
+        field.value = item.text;
+        field.readOnly = true;
+        panel.appendChild(field);
+        field.focus();
+        field.select();
+        copy.textContent = "Select and copy text";
+      }
+    };
+
+    panel.append(title, text, copy);
+    list.appendChild(panel);
+  });
+
+  show("libraryPage");
 }
+
+let newsType = "news";
+let newsRequest = 0;
+
+function openNews(type) {
+  newsType = type;
+  document.getElementById("newsTitle").textContent =
+    type === "agi" ? "AGI Monitor" : "AI News";
+
+  show("newsPage");
+  loadNews();
+}
+
+async function loadNews() {
+  const request = ++newsRequest;
+  const status = document.getElementById("newsStatus");
+  const list = document.getElementById("newsList");
+
+  status.textContent = "Loading latest headlines...";
+  list.replaceChildren();
+
+  const queries = newsType === "agi"
+    ? ["AGI", "AI research", "AI reasoning"]
+    : ["artificial intelligence", "OpenAI", "Anthropic"];
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+
+  try {
+    const results = await Promise.allSettled(
+      queries.map(async query => {
+        const url = new URL(
+          "https://hn.algolia.com/api/v1/search_by_date"
+        );
+
+        url.searchParams.set("query", query);
+        url.searchParams.set("tags", "story");
+        url.searchParams.set("hitsPerPage", "15");
+        url.searchParams.set("numericFilters", "points>2");
+
+        const response = await fetch(url, {
+          signal: controller.signal
+        });
+
+        if (!response.ok) throw new Error("Feed unavailable");
+
+        const data = await response.json();
+        return data.hits || [];
+      })
+    );
+
+    if (request !== newsRequest) return;
+
+    const successful = results.filter(r => r.status === "fulfilled");
+
+    if (!successful.length) {
+      throw new Error("No feeds available");
+    }
+
+    const stories = successful.flatMap(r => r.value);
+    const unique = new Map();
+
+    stories.forEach(story => {
+      if (story.title) {
+        unique.set(story.url || story.objectID, story);
+      }
+    });
+
+    const sorted = [...unique.values()]
+      .sort((a, b) => b.created_at_i - a.created_at_i)
+      .slice(0, 20);
+
+    sorted.forEach(story => {
+      const panel = document.createElement("div");
+      panel.className = "panel";
+
+      const link = document.createElement("a");
+      link.textContent = story.title;
+      link.href = "https://news.ycombinator.com/item?id=" +
+        encodeURIComponent(story.objectID);
+
+      try {
+        const source = new URL(story.url);
+        if (["https:", "http:"].includes(source.protocol)) {
+          link.href = source.href;
+        }
+      } catch {}
+
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+
+      const details = document.createElement("p");
+      details.textContent =
+        new Date(story.created_at).toLocaleDateString() +
+        " • " + (story.points || 0) + " community points";
+
+      panel.append(link, details);
+      list.appendChild(panel);
+    });
+
+    status.textContent = sorted.length
+      ? "Updated " + new Date().toLocaleTimeString() +
+        (successful.length < queries.length ? " — partial feed" : "")
+      : "No matching headlines found.";
+
+  } catch (error) {
+    if (request === newsRequest) {
+      status.textContent =
+        "News feed unavailable. Try Refresh or use the primary sources below.";
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+setInterval(() => {
+  if (!document.getElementById("newsPage").classList.contains("hidden")) {
+    loadNews();
+  }
+}, 900000);
 
 let goals = [];
 let storageAvailable = true;
 
 try {
-  goals = JSON.parse(localStorage.getItem("commandGoals") || "[]");
+  goals = JSON.parse(
+    localStorage.getItem("commandGoals") || "[]"
+  );
   if (!Array.isArray(goals)) goals = [];
-} catch (error) {
+} catch {
   storageAvailable = false;
+}
+
+function showGoals() {
+  show("goalsPage");
+  renderGoals();
 }
 
 function saveGoals() {
   try {
     localStorage.setItem("commandGoals", JSON.stringify(goals));
     storageAvailable = true;
-  } catch (error) {
+  } catch {
     storageAvailable = false;
   }
   renderGoals();
@@ -252,11 +650,8 @@ function renderGoals() {
   document.getElementById("progressText").textContent =
     completed + " of " + goals.length + " goals completed";
 
-  document.getElementById("progressBar").max =
-    goals.length || 1;
-
-  document.getElementById("progressBar").value =
-    completed;
+  document.getElementById("progressBar").max = goals.length || 1;
+  document.getElementById("progressBar").value = completed;
 
   document.getElementById("storageStatus").textContent =
     storageAvailable
