@@ -1,31 +1,107 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#101318">
 <title>Command</title>
+
 <style>
+* { box-sizing: border-box; }
+
 body {
   background: #101318;
   color: white;
-  font-family: Arial, sans-serif;
+  font-family: -apple-system, Arial, sans-serif;
   padding: 24px;
+  max-width: 800px;
+  margin: auto;
 }
-h1 { font-size: 36px; }
-#clock { font-size: 48px; color: #60a5fa; }
+
+h1 { font-size: 36px; margin-bottom: 8px; }
+p { color: #a0aab8; }
+#clock { font-size: 44px; color: #60a5fa; }
+
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-.tile {
+
+button, input {
+  font: inherit;
+  border: none;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+button {
   background: #20252e;
-  padding: 24px 12px;
-  border-radius: 16px;
+  color: white;
+  cursor: pointer;
+}
+
+.tile {
+  min-height: 90px;
+  font-size: 17px;
+}
+
+.primary {
+  background: #60a5fa;
+  color: #101318;
+  font-weight: bold;
+}
+
+input[type="text"] {
+  width: 100%;
+  background: #20252e;
+  color: white;
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+
+.goal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #20252e;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.goal span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.completed {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+progress {
+  width: 100%;
+  height: 12px;
+  accent-color: #60a5fa;
+}
+
+.hidden { display: none; }
+
+footer {
+  color: #687386;
   text-align: center;
+  margin-top: 30px;
+  font-size: 12px;
 }
 </style>
 </head>
+
 <body>
+
+<section id="dashboard">
 
 <h1>Command</h1>
 <p>Personal Command Center</p>
@@ -34,17 +110,52 @@ h1 { font-size: 36px; }
 <p id="date"></p>
 
 <div class="grid">
-  <div class="tile">AI Intelligence</div>
-  <div class="tile">LandChires</div>
-  <div class="tile">Finances</div>
-  <div class="tile">Football</div>
-  <div class="tile">Home</div>
-  <div class="tile">2027 Goals</div>
-  <div class="tile">Samsung TV</div>
-  <div class="tile">Settings</div>
+  <button class="tile" onclick="openPage('AI Intelligence')">AI Intelligence</button>
+  <button class="tile" onclick="openPage('LandChires')">LandChires</button>
+  <button class="tile" onclick="openPage('Finances')">Finances</button>
+  <button class="tile" onclick="openPage('Football')">Football</button>
+  <button class="tile" onclick="openPage('Home')">Home</button>
+  <button class="tile" onclick="showGoals()">2027 Goals</button>
+  <button class="tile" onclick="openPage('Samsung TV')">Samsung TV</button>
+  <button class="tile" onclick="openPage('Settings')">Settings</button>
 </div>
 
+<footer>COMMAND — VERSION 2.0</footer>
+
+</section>
+
+<section id="goalsPage" class="hidden">
+
+<button onclick="goHome()">← Dashboard</button>
+
+<h1>2027 Goals</h1>
+<p id="progressText"></p>
+<progress id="progressBar" value="0" max="1"></progress>
+
+<br><br>
+
+<div id="goalList"></div>
+
+<form id="goalForm">
+  <input id="newGoal" type="text"
+  placeholder="Enter a new goal" required>
+  <button class="primary" type="submit">Add goal</button>
+</form>
+
+<p id="storageStatus" role="status"></p>
+
+</section>
+
+<section id="otherPage" class="hidden">
+
+<button onclick="goHome()">← Dashboard</button>
+<h1 id="pageTitle"></h1>
+<p>This module is under development.</p>
+
+</section>
+
 <script>
+
 function updateClock() {
   const now = new Date();
   document.getElementById("clock").textContent =
@@ -52,9 +163,120 @@ function updateClock() {
   document.getElementById("date").textContent =
     now.toDateString();
 }
+
 updateClock();
 setInterval(updateClock, 1000);
-</script>
 
+function showSection(id) {
+  ["dashboard", "goalsPage", "otherPage"].forEach(name => {
+    document.getElementById(name).classList.toggle(
+      "hidden", name !== id
+    );
+  });
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  showSection("dashboard");
+}
+
+function openPage(name) {
+  document.getElementById("pageTitle").textContent = name;
+  showSection("otherPage");
+}
+
+function showGoals() {
+  showSection("goalsPage");
+  renderGoals();
+}
+
+let goals = [];
+let storageAvailable = true;
+
+try {
+  goals = JSON.parse(localStorage.getItem("commandGoals") || "[]");
+  if (!Array.isArray(goals)) goals = [];
+} catch (error) {
+  storageAvailable = false;
+}
+
+function saveGoals() {
+  try {
+    localStorage.setItem("commandGoals", JSON.stringify(goals));
+    storageAvailable = true;
+  } catch (error) {
+    storageAvailable = false;
+  }
+  renderGoals();
+}
+
+function renderGoals() {
+  const list = document.getElementById("goalList");
+  list.replaceChildren();
+
+  goals.forEach((goal, index) => {
+    const row = document.createElement("div");
+    row.className = "goal";
+
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = goal.done;
+    check.setAttribute("aria-label", goal.name);
+
+    check.onchange = function() {
+      goal.done = check.checked;
+      saveGoals();
+    };
+
+    const label = document.createElement("span");
+    label.textContent = goal.name;
+    if (goal.done) label.className = "completed";
+
+    const remove = document.createElement("button");
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", "Delete " + goal.name);
+
+    remove.onclick = function() {
+      if (confirm("Delete this goal?")) {
+        goals.splice(index, 1);
+        saveGoals();
+      }
+    };
+
+    row.append(check, label, remove);
+    list.appendChild(row);
+  });
+
+  const completed = goals.filter(g => g.done).length;
+
+  document.getElementById("progressText").textContent =
+    completed + " of " + goals.length + " goals completed";
+
+  document.getElementById("progressBar").max =
+    goals.length || 1;
+
+  document.getElementById("progressBar").value =
+    completed;
+
+  document.getElementById("storageStatus").textContent =
+    storageAvailable
+    ? "Goals are stored on this device."
+    : "Storage unavailable. Changes may not be saved.";
+}
+
+document.getElementById("goalForm").onsubmit = function(event) {
+  event.preventDefault();
+
+  const input = document.getElementById("newGoal");
+  const name = input.value.trim();
+
+  if (!name) return;
+
+  goals.push({ name: name, done: false });
+  input.value = "";
+  saveGoals();
+};
+
+</script>
 </body>
 </html>
