@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command</title>
+<style>
+body {
+  background: #101318;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 24px;
+}
+h1 { font-size: 36px; }
+#clock { font-size: 48px; color: #60a5fa; }
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.tile {
+  background: #20252e;
+  padding: 24px 12px;
+  border-radius: 16px;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<h1>Command</h1>
+<p>Personal Command Center</p>
+
+<div id="clock"></div>
+<p id="date"></p>
+
+<div class="grid">
+  <div class="tile">AI Intelligence</div>
+  <div class="tile">LandChires</div>
+  <div class="tile">Finances</div>
+  <div class="tile">Football</div>
+  <div class="tile">Home</div>
+  <div class="tile">2027 Goals</div>
+  <div class="tile">Samsung TV</div>
+  <div class="tile">Settings</div>
+</div>
+
+<script>
+function updateClock() {
+  const now = new Date();
+  document.getElementById("clock").textContent =
+    now.toLocaleTimeString();
+  document.getElementById("date").textContent =
+    now.toDateString();
+}
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>
