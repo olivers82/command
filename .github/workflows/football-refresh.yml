@@ -9,7 +9,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
       - name: Fetch public fixtures and standings
@@ -24,12 +24,15 @@ jobs:
           def day(n): return (now + dt.timedelta(days=n)).strftime('%Y%m%d')
           def fetch(url):
               req = urllib.request.Request(url, headers={'Accept':'application/json','User-Agent':'Command-Football-HQ/1.1'})
-              with urllib.request.urlopen(req, timeout=15) as r:
-                  return json.load(r)
+              try:
+                  with urllib.request.urlopen(req, timeout=10) as r:
+                      return json.load(r)
+              except urllib.error.HTTPError as e:
+                  raise ValueError(f'HTTP {e.code} for {url}') from e
           def fixtures(l):
               results = {}
-              for lo, hi in [(-45,-1),(0,15),(16,31)]:
-                  d = fetch(base+'site/v2/sports/soccer/'+l+'/scoreboard?dates='+day(lo)+'-'+day(hi)+'&limit=300&lang=en&region=us')
+              for offset in range(-7,8):
+                  d = fetch(base+'site/v2/sports/soccer/'+l+'/scoreboard?dates='+day(offset)+'&limit=100&lang=en&region=us')
                   if not isinstance(d.get('events'),list): raise ValueError('Missing events array')
                   for e in d['events']:
                       if not e.get('id'): continue
