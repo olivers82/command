@@ -1,0 +1,72 @@
+name: Refresh football data
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: command-football-data
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch public fixtures and standings
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, datetime as dt, json, pathlib, urllib.request, urllib.error
+          now = dt.datetime.now(dt.timezone.utc)
+          leagues = ['eng.1','eng.2','eng.3','uefa.champions','eng.fa','eng.league_cup','eng.football_trophy','uefa.europa','uefa.europa.conf','uefa.nations','uefa.euroq','uefa.euro','fifa.friendly','fifa.world','fifa.worldq.uefa']
+          tables = ['eng.1','eng.2','eng.3','uefa.champions','uefa.nations','uefa.euroq']
+          base = 'https://site.api.espn.com/apis/'
+          def day(n): return (now + dt.timedelta(days=n)).strftime('%Y%m%d')
+          def fetch(url):
+              req = urllib.request.Request(url, headers={'Accept':'application/json','User-Agent':'Command-Football-HQ/1.1'})
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  return json.load(r)
+          def fixtures(l):
+              results = {}
+              for lo, hi in [(-45,-1),(0,15),(16,31)]:
+                  d = fetch(base+'site/v2/sports/soccer/'+l+'/scoreboard?dates='+day(lo)+'-'+day(hi)+'&limit=300&lang=en&region=us')
+                  if not isinstance(d.get('events'),list): raise ValueError('Missing events array')
+                  for e in d['events']:
+                      if not e.get('id'): continue
+                      results[e['id']] = {'id':e['id'],'date':e.get('date'),'status':e.get('status'),'competitions':[{'id':c.get('id'),'date':c.get('date'),'status':c.get('status'),'competitors':[{'homeAway':t.get('homeAway'),'team':{'displayName':(t.get('team') or {}).get('displayName'),'name':(t.get('team') or {}).get('name')},'score':t.get('score')} for t in c.get('competitors',[])], 'geoBroadcasts':c.get('geoBroadcasts') or [],'geoStreams':c.get('geoStreams') or [],'broadcasts':c.get('broadcasts') or []} for c in e.get('competitions',[])]}
+              return {'events':list(results.values())}
+          def standings(l):
+              d=fetch(base+'v2/sports/soccer/'+l+'/standings?lang=en&region=us')
+              if not isinstance(d,dict): raise ValueError('Invalid standings')
+              return d
+          path=pathlib.Path('football-data.json')
+          try: cache=json.loads(path.read_text())
+          except (OSError,ValueError): cache={}
+          cache.setdefault('fixtures',{});cache.setdefault('standings',{})
+          tasks=[('fixtures',l,fixtures) for l in leagues]+[('standings',l,standings) for l in tables]
+          successes=0
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              fs={pool.submit(fn,l):(kind,l) for kind,l,fn in tasks}
+              for f in concurrent.futures.as_completed(fs):
+                  kind,l=fs[f]
+                  try:
+                      data=f.result();cache[kind][l]={'data':data,'updated':now.isoformat(),'ok':True};successes+=kind=='fixtures'
+                      print(kind,l,'OK',len(data.get('events',[])))
+                  except Exception as e:
+                      previous=cache[kind].get(l,{})
+                      cache[kind][l]={**previous,'ok':False,'error':str(e)[:180]}
+                      print(kind,l,'UNAVAILABLE',str(e)[:180])
+          cache['checked']=now.isoformat();path.write_text(json.dumps(cache,separators=(',',':')))
+          print('Fixture feeds successful:',successes,'of',len(leagues))
+          if successes==0: raise SystemExit('No fixture feeds responded. Existing published data has not been changed.')
+          PY
+      - name: Save public football snapshot
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add football-data.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Refresh public football data'
+          git pull --rebase origin main
+          git push origin HEAD:main
